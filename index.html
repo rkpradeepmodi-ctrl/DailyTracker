@@ -2,221 +2,1150 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>UPSC Study &amp; Habits OS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study &amp; Habits Tracker (2026–2027 Offline)</title>
 <style>
   :root {
-    --bg: #f4f6fa;
+    --bg: #f1f5f9;
     --card: #ffffff;
-    --text: #111827;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --primary: #1d4ed8;
     --navy: #0f172a;
-    --ok: #16a34a;
-    --danger: #dc2626;
-    --slot1: #0284c7; --slot1-bg: #f0f9ff;
-    --slot2: #059669; --slot2-bg: #ecfdf5;
-    --slot3: #d97706; --slot3-bg: #fffbeb;
-    --slot4: #7c3aed; --slot4-bg: #f5f3ff;
+    --blue: #1d4ed8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --ok: #15803d;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --s1: #0284c7; --s1-bg: #f0f9ff;
+    --s2: #059669; --s2-bg: #ecfdf5;
+    --s3: #d97706; --s3-bg: #fffbeb;
+    --s4: #7c3aed; --s4-bg: #f5f3ff;
   }
   * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.35;
+    padding-bottom: 72px;
   }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 12px; }
-  .sync-bar {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
-    padding: 9px 12px; margin-bottom: 10px;
+  .container { max-width: 1320px; margin: 0 auto; padding: 10px 12px; }
+  #errBanner {
+    display: none; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
   }
-  .sync-bar strong { font-size: 12px; color: #1e3a8a; }
-  .sync-bar input[type="url"] {
-    flex: 1; min-width: 240px; border: 1px solid #93c5fd; border-radius: 8px;
-    padding: 6px 9px; font-size: 12px; background: #fff;
-  }
-  .sync-status { font-size: 11.5px; font-weight: 700; color: #1e40af; }
 
-  .topbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-    margin-bottom: 10px;
+  .top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 10px;
   }
-  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
-  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  select, input[type="time"], input[type="text"], input[type="number"], input[type="date"], textarea, button { font: inherit; }
-
+  .date-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 5px; }
   .btn {
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .btn-sync { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-green { background: #15803d; color: #fff; border-color: #15803d; }
 
-  .nav-bar {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+  .day-grid {
+    display: none; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px;
+    margin-bottom: 10px; background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px;
   }
-  .nav-row-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .nav-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
-  .month-pill {
-    border: 1px solid var(--border); background: #f9fafb; color: #374151;
-    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .month-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .day-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }
+  .day-grid.open { display: grid; }
   .day-pill {
-    border: 1px solid var(--border); background: #fff; color: #1f2937;
-    padding: 6px 2px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
+    border: 1px solid var(--border); background: #fff; color: #1e293b;
+    padding: 5px 2px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
   }
-  .day-pill.has-data { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
-  .day-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .day-pill.has-data { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+  .day-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
 
-  .habit-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-bottom: 12px; }
-  .habit-card { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; }
-  .habit-card label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .habit-card input, .habit-card select { width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 5px 7px; font-size: 13px; background: #fafafa; }
-  .perf-card { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .perf-card label { color: #cbd5e1; }
-  .perf-val { font-size: 15px; font-weight: 800; }
-  .perf-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .habit-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 1024px) { .habit-strip { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .habit-strip { grid-template-columns: repeat(2, 1fr); } }
+  .habit-box {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .habit-box label {
+    display: block; font-size: 10.5px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 5px;
+  }
+  .habit-box input, .habit-box select {
+    width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 13px; background: #fff; color: var(--text);
+  }
+  .perf-box { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .perf-box label { color: #cbd5e1; margin-bottom: 2px; }
+  .perf-hrs { font-size: 17px; font-weight: 800; }
+  .perf-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
-  .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .slot-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-  .slot-1 { border-color: #bae6fd; background: var(--slot1-bg); }
-  .slot-2 { border-color: #a7f3d0; background: var(--slot2-bg); }
-  .slot-3 { border-color: #fde68a; background: var(--slot3-bg); }
-  .slot-4 { border-color: #ddd6fe; background: var(--slot4-bg); }
-  .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; color: #fff; font-weight: 700; font-size: 13px; }
-  .slot-1 .slot-head { background: var(--slot1); }
-  .slot-2 .slot-head { background: var(--slot2); }
-  .slot-3 .slot-head { background: var(--slot3); }
-  .slot-4 .slot-head { background: var(--slot4); }
-  .toggle-a { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); padding: 2px 7px; border-radius: 999px; font-size: 11px; cursor: pointer; }
-  .slot-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
-  .start-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #374151; }
-  .start-row input { border: 1px solid var(--border); border-radius: 7px; padding: 4px 7px; background: #fff; font-size: 13px; }
-  .pomo-list { display: flex; flex-direction: column; gap: 6px; }
-  .pomo-item { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 12.5px; cursor: pointer; }
-  .pomo-item.brk { background: #f8fafc; color: #475569; border-style: dashed; }
-  .pomo-item.done { opacity: 0.65; text-decoration: line-through; }
-  .slot-note { width: 100%; min-height: 165px; border: 1px solid var(--border); border-radius: 9px; padding: 9px; font-size: 13px; resize: vertical; background: #fff; }
-  .slot-foot { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-top: 1px solid rgba(0,0,0,0.06); font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.65); }
-  .slot-over { color: var(--danger); font-weight: 700; font-size: 12.5px; padding: 8px; background: #fef2f2; border-radius: 8px; }
+  .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 1100px) { .slots-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .slots-grid { grid-template-columns: 1fr; } }
 
-  .bottom-grid { display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 10px; }
-  @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
-  .panel h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--navy); }
-  .todo-row { display: grid; grid-template-columns: 24px 1fr 96px; gap: 6px; align-items: center; margin-bottom: 6px; }
-  .todo-row input[type="text"] { border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 12.5px; }
-  .todo-row select { border: 1px solid var(--border); border-radius: 7px; padding: 4px; font-size: 11.5px; background: #fafafa; }
-  .anki-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .anki-chip { border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; background: #fafafa; cursor: pointer; }
-  .anki-chip.yes { background: #ede9fe; border-color: #8b5cf6; color: #5b21b6; }
-  .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; margin-top: 8px; }
-  .timer-display { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .review-box { width: 100%; min-height: 92px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 12.5px; }
-  .save-note { font-size: 11px; color: var(--ok); font-weight: 600; margin-top: 6px; }
+  .slot-card {
+    border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 295px; background: #fff;
+  }
+  .slot-1 { border-color: #7dd3fc; background: var(--s1-bg); }
+  .slot-2 { border-color: #6ee7b7; background: var(--s2-bg); }
+  .slot-3 { border-color: #fcd34d; background: var(--s3-bg); }
+  .slot-4 { border-color: #c4b5fd; background: var(--s4-bg); }
+
+  .slot-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .slot-1 .slot-head { background: var(--s1); }
+  .slot-2 .slot-head { background: var(--s2); }
+  .slot-3 .slot-head { background: var(--s3); }
+  .slot-4 .slot-head { background: var(--s4); }
+
+  .toggle-a {
+    display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.28);
+    border: 1px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 3px 9px;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  }
+  .toggle-a input { margin: 0; accent-color: #0284c7; cursor: pointer; }
+
+  .slot-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .start-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .start-row input {
+    border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px;
+    background: #fff; font-size: 13px; font-weight: 600;
+  }
+  .pomo-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 12px;
+  }
+  .pomo-item.brk { background: #f8fafc; border-style: dashed; color: #475569; }
+  .pomo-item.done .pomo-text { opacity: 0.6; text-decoration: line-through; }
+  .pomo-item.running { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 1px #93c5fd; }
+  .pomo-left { display: flex; align-items: center; gap: 7px; cursor: pointer; flex: 1; min-width: 0; }
+  .pomo-left input { width: 15px; height: 15px; accent-color: #2563eb; margin: 0; cursor: pointer; flex-shrink: 0; }
+  .pomo-text { font-weight: 600; }
+  .pomo-text u { text-decoration: underline; text-underline-offset: 2px; font-weight: 800; }
+  .pomo-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .row-timer {
+    font-size: 11px; font-weight: 800; color: #1d4ed8; font-variant-numeric: tabular-nums;
+    background: #dbeafe; padding: 2px 5px; border-radius: 5px;
+  }
+  .start-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+    border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .start-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  .slot-over {
+    color: var(--danger); background: var(--danger-bg); padding: 9px 11px;
+    border-radius: 9px; font-size: 12.5px; font-weight: 700;
+  }
+  .slot-note {
+    width: 100%; flex: 1; min-height: 165px; border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px; font-size: 13px; resize: vertical; background: #fff;
+    font-family: inherit;
+  }
+  .slot-foot {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;
+    background: rgba(255,255,255,0.9); border-top: 1px solid rgba(0,0,0,0.06);
+    font-size: 12px; font-weight: 800; color: var(--navy);
+  }
+
+  .lower-grid { display: grid; grid-template-columns: 1.45fr 0.85fr 1fr; gap: 10px; }
+  @media (max-width: 960px) { .lower-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .panel h2 { margin: 0 0 10px 0; font-size: 14px; font-weight: 800; color: var(--navy); }
+  .todo-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .todo-header h2 { margin: 0; }
+  .todo-row { display: grid; grid-template-columns: 60px 1fr 104px; gap: 6px; align-items: center; margin-bottom: 7px; }
+  .todo-row span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .todo-row input, .todo-row select {
+    border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 12.5px; background: #fff; color: var(--text);
+  }
+
+  .anki-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .anki-btn {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 4px;
+    font-size: 12.5px; font-weight: 800; background: #f8fafc; cursor: pointer; color: var(--navy);
+  }
+  .anki-btn.yes { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+
+  .mini-habits { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  .mini-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; }
+  .mini-row label { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+  .mini-row input, .mini-row select {
+    width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 12.5px; background: #fff; color: var(--text);
+  }
+  .save-msg { font-size: 11.5px; color: var(--ok); font-weight: 700; margin-top: 8px; }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .kpi-label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  th { background: #1e293b; color: #fff; font-weight: 700; white-space: nowrap; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .link-btn { background: none; border: none; color: var(--blue); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+
+  .bottom-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: #fff; border-top: 1.5px solid var(--border);
+    padding: 7px 12px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  }
+  .tab-btn {
+    flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #1e293b;
+    padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .tab-btn.dash { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
+  .tab-btn.dash.active { background: #1e3a8a; color: #fff; }
+  .tab-btn.habits { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .tab-btn.habits.active { background: #b45309; color: #fff; }
+
+  .photo-modal {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15,23,42,0.9); padding: 14px;
+    flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .photo-modal.open { display: flex; }
+  .photo-modal img { max-width: 100%; max-height: 78vh; border-radius: 10px; background: #fff; }
+  .photo-modal-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; color: #fff; font-size: 12.5px; font-weight: 700; }
+
+  @media print {
+    @page { size: landscape; margin: 5mm; }
+    html, body {
+      width: 100%; background: #fff !important; padding: 0 !important; margin: 0 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .actions, .bottom-tabs, .day-grid, .photo-modal, #errBanner { display: none !important; }
+    .container { max-width: 100% !important; width: 100% !important; padding: 0 !important; zoom: 0.68; }
+    .top-bar, .habit-strip, .slots-grid, .lower-grid, .panel { break-inside: avoid; page-break-inside: avoid; }
+    .slots-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }
+    .lower-grid { grid-template-columns: 1.45fr 0.85fr 1fr !important; gap: 6px !important; }
+    .slot-card { min-height: 0 !important; }
+    .slot-note { min-height: 90px !important; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="sync-bar">
-    <strong>Google Sheet Sync:</strong>
-    <input type="url" id="execUrlInput" placeholder="Paste Apps Script Web App /exec URL here" />
-    <button class="btn btn-sync" id="syncNowBtn">Sync to Sheet</button>
-    <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;">
-      <input type="checkbox" id="autoSyncToggle" /> Auto-Sync
-    </label>
-    <span class="sync-status" id="syncStatus">Idle</span>
-  </div>
+<div class="container">
+  <div id="errBanner"></div>
 
-  <div class="topbar">
-    <div class="brand">
-      UPSC Study &amp; Habits OS
-      <span class="badge">&#9679; LOCAL + SHEET SYNC</span>
-      <span id="activeDateLabel" style="font-size:13px;font-weight:700;color:#1d4ed8;">DEC 29 (Tue)</span>
-    </div>
-    <div class="controls">
-      <button class="btn" id="todayBtn">Today</button>
-      <button class="btn" id="prevDayBtn">&larr; Prev</button>
-      <input type="date" id="datePicker" class="btn" min="2026-12-01" max="2027-12-31" />
-      <select id="monthSelect" class="btn"></select>
-      <select id="daySelect" class="btn"></select>
-      <button class="btn" id="nextDayBtn">Next &rarr;</button>
-      <button class="btn btn-dark" id="exportCsvBtn">Export CSV</button>
-      <button class="btn" id="exportJsonBtn">Backup JSON</button>
-      <button class="btn" id="importJsonBtn">Restore JSON</button>
-      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
-    </div>
-  </div>
-
-  <div class="nav-bar">
-    <div class="nav-row-top">
-      <span class="nav-title">Month Switcher (Dec 2026 &ndash; Dec 2027)</span>
-      <span id="loggedDaysCount" style="font-size:11.5px;color:#6b7280;font-weight:600;"></span>
-    </div>
-    <div class="pill-row" id="monthPills"></div>
-    <div class="day-strip" id="dayStrip"></div>
-  </div>
-
-  <div class="habit-strip">
-    <div class="habit-card"><label>Wake Up Time</label><input type="time" id="wakeUp" /></div>
-    <div class="habit-card">
-      <label>UP &amp; DOWN</label>
-      <div style="display:flex;gap:4px;">
-        <select id="upDown" style="width:55%;"><option value="">&mdash;</option><option>Yes</option><option>No</option></select>
-        <input type="number" id="upDownCount" min="101" max="300" placeholder="Reps" style="width:45%;" />
+  <div id="view-MONTH" class="view-section active">
+    <div class="top-bar">
+      <div class="date-nav">
+        <button class="btn" type="button" onclick="stepDay(-1)">&larr;</button>
+        <span id="activeDayBadge">DEC 31 (Thu)</span>
+        <select id="dayPicker" class="btn" onchange="setDay(Number(this.value))"></select>
+        <button class="btn" type="button" onclick="stepDay(1)">&rarr;</button>
+        <button class="btn" type="button" onclick="toggleDayGrid()">All Days</button>
+        <button class="btn" type="button" onclick="jumpToday()">Today</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" onclick="handlePrintAction()">Print</button>
+        <button class="btn btn-green" type="button" onclick="saveDayPhoto()">Save Photo</button>
+        <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+        <button class="btn" type="button" onclick="exportJson()">Backup JSON</button>
+        <button class="btn" type="button" onclick="document.getElementById('importFile').click()">Restore</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
       </div>
     </div>
-    <div class="habit-card"><label>The Hindu</label><select id="hindu"><option value="">&mdash;</option><option>Yes</option><option>No</option></select></div>
-    <div class="habit-card"><label>Slept Time (&lt;11 PM)</label><input type="time" id="slept" /></div>
-    <div class="habit-card"><label>Mobile at Night</label><select id="mobileNight"><option value="">&mdash;</option><option>No</option><option>Yes</option></select></div>
-    <div class="habit-card perf-card">
-      <label>&#9733; PERFORMANCE</label>
-      <div class="perf-val" id="perfHours">0.0 hrs</div>
-      <div class="perf-sub" id="perfSummary">0/0 To-Dos &bull; Anki 0/4</div>
-    </div>
-  </div>
 
-  <div class="slots-grid" id="slotsGrid"></div>
+    <div id="dayGridWrap" class="day-grid"></div>
 
-  <div class="bottom-grid">
-    <div class="panel"><h3>Daily To-Dos (1&ndash;6)</h3><div id="todoList"></div></div>
-    <div class="panel">
-      <h3>Make Anki (T1&ndash;T4)</h3>
-      <div class="anki-row" id="ankiRow"></div>
-      <h3>Focus Timer</h3>
-      <div class="timer-box">
-        <span class="timer-display" id="timerDisplay">25:00</span>
-        <div style="display:flex;gap:4px;">
-          <button class="btn" id="timerStartBtn">Start</button>
-          <button class="btn" id="timerResetBtn">Reset</button>
+    <div class="habit-strip">
+      <div class="habit-box">
+        <label>Wake Up Time</label>
+        <input type="time" id="wakeUp" oninput="saveField('wakeUp', this.value)" />
+      </div>
+      <div class="habit-box">
+        <label>UP &amp; DOWN (101–300)</label>
+        <div style="display:flex;gap:5px;">
+          <select id="upDown" style="width:52%;" onchange="saveField('upDown', this.value)">
+            <option value="">—</option><option>Yes</option><option>No</option>
+          </select>
+          <input type="number" id="upDownCount" min="101" max="300" placeholder="101–300" style="width:48%;" oninput="saveField('upDownCount', this.value)" onblur="clampReps(this, 101, 300, 'upDownCount')" />
         </div>
       </div>
-      <div style="display:flex;gap:4px;margin-top:6px;">
-        <button class="btn" onclick="setTimerPreset(25)">25m</button>
-        <button class="btn" onclick="setTimerPreset(44)">44m</button>
-        <button class="btn" onclick="setTimerPreset(50)">50m</button>
-        <button class="btn" onclick="setTimerPreset(10)">10m Br</button>
+      <div class="habit-box">
+        <label>Hindu Newspaper</label>
+        <select id="hindu" onchange="saveField('hindu', this.value)">
+          <option value="">—</option><option>Yes</option><option>No</option>
+        </select>
+      </div>
+      <div class="habit-box">
+        <label>Slept Time (&lt;11 PM)</label>
+        <input type="time" id="slept" oninput="saveField('slept', this.value)" />
+      </div>
+      <div class="habit-box">
+        <label>Mobile at Night</label>
+        <select id="mobileNight" onchange="saveField('mobileNight', this.value)">
+          <option value="">—</option><option>No</option><option>Yes</option>
+        </select>
+      </div>
+      <div class="habit-box perf-box">
+        <label>&#9733; PERFORMANCE</label>
+        <div id="perfHrs" class="perf-hrs">0.0 hrs</div>
+        <div id="perfSub" class="perf-sub">0/0 Done &bull; Anki 0/4</div>
       </div>
     </div>
+
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <div class="lower-grid">
+      <div class="panel">
+        <div class="todo-header">
+          <h2>Daily To-Dos (Mark &ldquo;Done&rdquo; &rarr; Auto 1–7–13–21)</h2>
+          <button class="btn" type="button" onclick="carryOverFromYesterday()">&#8618; Carryover Yesterday</button>
+        </div>
+        <div id="todoList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Make Anki (T1–T4)</h2>
+        <div class="anki-grid" id="ankiGrid"></div>
+        <div class="mini-habits">
+          <div class="mini-row">
+            <label for="pushup">Pushup</label>
+            <input type="number" id="pushup" min="1" max="200" placeholder="1–200" oninput="saveField('pushup', this.value)" onblur="clampReps(this, 1, 200, 'pushup')" />
+          </div>
+          <div class="mini-row">
+            <label for="sirsasana">Sirsasana</label>
+            <select id="sirsasana" onchange="saveField('sirsasana', this.value)">
+              <option value="">—</option><option>Yes</option><option>No</option>
+            </select>
+          </div>
+          <div class="mini-row">
+            <label for="ms">M.S</label>
+            <select id="ms" onchange="saveField('ms', this.value)">
+              <option value="">—</option><option>Yes</option><option>No</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;">
+        <h2>Review Day</h2>
+        <textarea id="reviewText" class="slot-note" style="min-height:115px;" placeholder="• What went well today?&#10;• What to fix tomorrow?" oninput="saveField('review', this.value)"></textarea>
+        <div class="save-msg" id="saveStatus">&#10003; Saved locally</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-DASH_26" class="view-section">
     <div class="panel">
-      <h3>Review Day</h3>
-      <textarea class="review-box" id="reviewText" placeholder="What went well today? What to fix tomorrow?"></textarea>
-      <div class="save-note" id="saveStatus">&#10003; Saved locally</div>
+      <h2>DEC 2026 — Master Dashboard</h2>
+      <div class="kpi-grid" id="d26Kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Days</th><th>Total Hours</th><th>Anki (Yes)</th><th>UP &amp; DOWN</th><th>Hindu</th><th>Reviewed</th><th>To-Dos Done</th><th>Open</th></tr></thead>
+          <tbody id="d26Table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-DASH_27" class="view-section">
+    <div class="panel">
+      <h2>YEAR 2027 — Master Study &amp; Habits Dashboard</h2>
+      <div class="kpi-grid" id="y27Kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Days</th><th>Total Hours</th><th>Anki (Yes)</th><th>UP &amp; DOWN</th><th>Hindu</th><th>Reviewed</th><th>Done</th><th>Total</th></tr></thead>
+          <tbody id="y27Table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-HABITS" class="view-section">
+    <div class="panel">
+      <div class="todo-header">
+        <h2 id="habitsTitle">HABITS — DEC_26 (50 Marks/Day)</h2>
+        <button class="btn btn-primary" type="button" onclick="openTab(currentMonthId)">&larr; Back to Study Slots</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Wake Up</th><th>UP/DOWN</th><th>Reps</th><th>Hindu</th><th>Pushup</th><th>Sirsasana</th><th>M.S</th><th>Mobile Night</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Slept</th><th>Marks / 50</th></tr>
+          </thead>
+          <tbody id="habitsTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
 
+<div id="photoModal" class="photo-modal" onclick="if(event.target===this) closePhotoModal()">
+  <img id="photoPreviewImg" alt="Daily Tracker Snapshot" />
+  <div class="photo-modal-bar">
+    <span>Long-press image &rarr; Save to Photos / Files</span>
+    <a id="photoDownloadLink" class="btn btn-green" style="text-decoration:none;">Download PNG</a>
+    <button class="btn" type="button" onclick="window.print()">Print Now</button>
+    <button class="btn" type="button" onclick="closePhotoModal()">Close</button>
+  </div>
+</div>
+
+<div class="bottom-tabs">
+  <button class="tab-btn dash" type="button" data-tab="DASH_26" onclick="openTab('DASH_26')">Dec_26</button>
+  <button class="tab-btn dash" type="button" data-tab="DASH_27" onclick="openTab('DASH_27')">Year_2027</button>
+  <button class="tab-btn active" type="button" data-tab="DEC_26" onclick="openTab('DEC_26')">DEC_26</button>
+  <button class="tab-btn" type="button" data-tab="JAN" onclick="openTab('JAN')">JAN</button>
+  <button class="tab-btn" type="button" data-tab="FEB" onclick="openTab('FEB')">FEB</button>
+  <button class="tab-btn" type="button" data-tab="MAR" onclick="openTab('MAR')">MAR</button>
+  <button class="tab-btn" type="button" data-tab="APR" onclick="openTab('APR')">APR</button>
+  <button class="tab-btn" type="button" data-tab="MAY" onclick="openTab('MAY')">MAY</button>
+  <button class="tab-btn" type="button" data-tab="JUN" onclick="openTab('JUN')">JUN</button>
+  <button class="tab-btn" type="button" data-tab="JULY" onclick="openTab('JULY')">JULY</button>
+  <button class="tab-btn" type="button" data-tab="AUG" onclick="openTab('AUG')">AUG</button>
+  <button class="tab-btn" type="button" data-tab="SEP" onclick="openTab('SEP')">SEP</button>
+  <button class="tab-btn" type="button" data-tab="OCT" onclick="openTab('OCT')">OCT</button>
+  <button class="tab-btn" type="button" data-tab="NOV" onclick="openTab('NOV')">NOV</button>
+  <button class="tab-btn" type="button" data-tab="DEC" onclick="openTab('DEC')">DEC</button>
+  <button class="tab-btn habits" type="button" data-tab="HABITS" onclick="openTab('HABITS')">Habits</button>
+</div>
+
 <script>
-const STORAGE_KEY = 'upsc_tracker_fresh_v1';
-const EXEC_URL_KEY = 'upsc_tracker_exec_url_v
+window.addEventListener('error', function (ev) {
+  var b = document.getElementById('errBanner');
+  if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + (ev.message || 'Unknown error'); }
+});
+
+const STORAGE_KEY = 'upsc_2027_standalone_v1';
+const LEGACY_KEYS = ['upsc_2027_standalone_v2'];
+const REVISION_DAYS = [1, 7, 13, 21];
+
+const MONTHS = [
+  { id: 'DEC_26', label: 'DEC_26', year: 2026, month: 11, days: 31 },
+  { id: 'JAN',    label: 'JAN',    year: 2027, month: 0,  days: 31 },
+  { id: 'FEB',    label: 'FEB',    year: 2027, month: 1,  days: 28 },
+  { id: 'MAR',    label: 'MAR',    year: 2027, month: 2,  days: 31 },
+  { id: 'APR',    label: 'APR',    year: 2027, month: 3,  days: 30 },
+  { id: 'MAY',    label: 'MAY',    year: 2027, month: 4,  days: 31 },
+  { id: 'JUN',    label: 'JUN',    year: 2027, month: 5,  days: 30 },
+  { id: 'JULY',   label: 'JULY',   year: 2027, month: 6,  days: 31 },
+  { id: 'AUG',    label: 'AUG',    year: 2027, month: 7,  days: 31 },
+  { id: 'SEP',    label: 'SEP',    year: 2027, month: 8,  days: 30 },
+  { id: 'OCT',    label: 'OCT',    year: 2027, month: 9,  days: 31 },
+  { id: 'NOV',    label: 'NOV',    year: 2027, month: 10, days: 30 },
+  { id: 'DEC',    label: 'DEC',    year: 2027, month: 11, days: 31 }
+];
+
+const SLOTS = [
+  { id: 1, name: 'Slot 1 (8:00–10:30 AM)',   endH: 10, endM: 30, defaultStart: '08:00', wStar: 48,  wMax: 55,  cls: 'slot-1', color: '#0284c7' },
+  { id: 2, name: 'Slot 2 (11:00–1:30 PM)',   endH: 13, endM: 30, defaultStart: '11:00', wStar: 48,  wMax: 55,  cls: 'slot-2', color: '#059669' },
+  { id: 3, name: 'Slot 3 (2:30–4:30 PM)',    endH: 16, endM: 30, defaultStart: '14:30', wStar: 35,  wMax: 45,  cls: 'slot-3', color: '#d97706' },
+  { id: 4, name: 'Slot 4 (5:00–9:00 PM PW)', endH: 21, endM: 0,  defaultStart: '17:00', wStar: 115, wMax: 120, cls: 'slot-4', color: '#7c3aed' }
+];
+
+function loadDb() {
+  var merged = {};
+  try {
+    var v1 = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (v1 && typeof v1 === 'object') merged = Object.assign({}, v1);
+  } catch (_) {}
+  LEGACY_KEYS.forEach(function (k) {
+    try {
+      var leg = JSON.parse(localStorage.getItem(k) || '{}');
+      if (leg && typeof leg === 'object') {
+        Object.keys(leg).forEach(function (dk) { if (!merged[dk]) merged[dk] = leg[dk]; });
+      }
+    } catch (_) {}
+  });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_) {}
+  return merged;
+}
+
+let db = loadDb();
+let activeTab = 'DEC_26';
+let currentMonthId = 'DEC_26';
+let currentDay = 31;
+let activeTimer = null;
+let lastPreviewUrl = null;
+
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function getMonthObj(mId) { return MONTHS.find(function (m) { return m.id === mId; }) || MONTHS[0]; }
+
+function getDayData(mId, d) {
+  var k = mId + '_' + d;
+  if (!db[k] || typeof db[k] !== 'object') db[k] = {};
+  var entry = db[k];
+  entry.wakeUp = entry.wakeUp || '';
+  entry.upDown = entry.upDown || '';
+  entry.upDownCount = entry.upDownCount || '';
+  entry.hindu = entry.hindu || '';
+  entry.slept = entry.slept || '';
+  entry.mobileNight = entry.mobileNight || '';
+  entry.pushup = entry.pushup || '';
+  entry.sirsasana = entry.sirsasana || '';
+  entry.ms = entry.ms || '';
+  entry.review = entry.review || '';
+  if (!Array.isArray(entry.anki) || entry.anki.length !== 4) entry.anki = [false, false, false, false];
+  if (!Array.isArray(entry.todos) || entry.todos.length !== 6) {
+    entry.todos = Array.from({ length: 6 }, function () { return { text: '', status: '' }; });
+  }
+  if (!entry.slots || typeof entry.slots !== 'object') entry.slots = {};
+  SLOTS.forEach(function (cfg) {
+    var cur = entry.slots[cfg.id] || {};
+    entry.slots[cfg.id] = {
+      pomoOn: cur.pomoOn !== undefined ? Boolean(cur.pomoOn) : true,
+      start: typeof cur.start === 'string' && cur.start ? cur.start : cfg.defaultStart,
+      note: typeof cur.note === 'string' ? cur.note : '',
+      ticks: Array.isArray(cur.ticks) ? cur.ticks.slice(0, 12) : [false, false, false, false, false]
+    };
+  });
+  return entry;
+}
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
+  var el = document.getElementById('saveStatus');
+  if (el) el.textContent = '✓ Saved locally ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function clampReps(input, minVal, maxVal, field) {
+  if (input.value === '') return;
+  var n = Number(input.value);
+  if (Number.isNaN(n)) return;
+  input.value = String(Math.max(minVal, Math.min(maxVal, Math.round(n))));
+  saveField(field, input.value);
+}
+
+function fmtMin(m) {
+  var total = ((m % 1440) + 1440) % 1440;
+  var h24 = Math.floor(total / 60);
+  var mm = String(total % 60).padStart(2, '0');
+  var h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return h12 + ':' + mm;
+}
+
+function fmtSec(sec) {
+  var s = Math.max(0, Math.floor(sec));
+  var hh = Math.floor(s / 3600);
+  var mm = Math.floor((s % 3600) / 60);
+  var ss = s % 60;
+  return hh > 0
+    ? hh + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0')
+    : String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+}
+
+function calcZeroBufferPomo(cfg, startStr) {
+  if (!startStr || startStr.indexOf(':') === -1) return [];
+  var parts = startStr.split(':').map(Number);
+  var startMin = parts[0] * 60 + parts[1];
+  var endMin = cfg.endH * 60 + cfg.endM;
+  var R = endMin - startMin;
+  if (R <= 0) return null;
+  if (cfg.id === 4) {
+    if (R <= 120) return [{ html: fmtMin(startMin) + '–<u>' + fmtMin(endMin) + '</u>', plain: fmtMin(startMin) + '–' + fmtMin(endMin) + ' (' + R + 'm)', mins: R, isBreak: false }];
+    var d1 = Math.floor((R - 10) / 2);
+    var d2 = R - 10 - d1;
+    return [
+      { html: fmtMin(startMin) + '–<u>' + fmtMin(startMin + d1) + '</u> (PW 1)', plain: fmtMin(startMin) + '–' + fmtMin(startMin + d1) + ' (' + d1 + 'm) PW 1', mins: d1, isBreak: false },
+      { html: '<u>10m</u> [Br]', plain: '10m [Br]', mins: 10, isBreak: true },
+      { html: fmtMin(startMin + d1 + 10) + '–<u>' + fmtMin(endMin) + '</u> (PW 2)', plain: fmtMin(startMin + d1 + 10) + '–' + fmtMin(endMin) + ' (' + d2 + 'm) PW 2', mins: d2, isBreak: false }
+    ];
+  }
+  if (R < 20) return [{ html: fmtMin(startMin) + '–<u>' + fmtMin(endMin) + '</u>', plain: fmtMin(startMin) + '–' + fmtMin(endMin) + ' (' + R + 'm)', mins: R, isBreak: false }];
+  var alpha = 0.2, ws = cfg.wStar, wm = cfg.wMax;
+  var nStar = (R + alpha * ws) / ((1 + alpha) * ws);
+  var nMin = Math.max(1, Math.ceil((R + alpha * wm) / ((1 + alpha) * wm)));
+  var n1 = Math.max(nMin, Math.floor(nStar));
+  var n2 = Math.max(nMin, Math.ceil(nStar));
+  function evalN(n) {
+    var b = n === 1 ? 0 : Math.max(5, Math.min(12, Math.round(alpha * (R / ((1 + alpha) * n - alpha)))));
+    return { n: n, b: b, w: (R - (n - 1) * b) / n };
+  }
+  var c1 = evalN(n1), c2 = evalN(n2);
+  var chosen = (c1.w <= wm && Math.abs(c1.w - ws) <= Math.abs(c2.w - ws)) ? c1 : c2;
+  var wBase = Math.floor(chosen.w);
+  var rem = Math.round(R - (chosen.n * wBase + (chosen.n - 1) * chosen.b));
+  var out = [], cur = startMin;
+  for (var i = 0; i < chosen.n; i++) {
+    var dur = wBase + (i < rem ? 1 : 0);
+    out.push({ html: fmtMin(cur) + '–<u>' + fmtMin(cur + dur) + '</u>', plain: fmtMin(cur) + '–' + fmtMin(cur + dur) + ' (' + dur + 'm)', mins: dur, isBreak: false });
+    cur += dur;
+    if (i < chosen.n - 1) {
+      out.push({ html: '<u>' + chosen.b + 'm</u> [Br]', plain: chosen.b + 'm [Br]', mins: chosen.b, isBreak: true });
+      cur += chosen.b;
+    }
+  }
+  return out;
+}
+
+function slotHours(st, cfg) {
+  var items = calcZeroBufferPomo(cfg, st.start);
+  var min = 0;
+  if (Array.isArray(items)) {
+    items.forEach(function (it, i) { if (!it.isBreak && st.ticks[i]) min += it.mins; });
+  }
+  return min / 60;
+}
+
+function stopActiveTimer() {
+  if (activeTimer && activeTimer.intervalId) clearInterval(activeTimer.intervalId);
+  activeTimer = null;
+}
+
+function toggleBlockTimer(slotId, idx, mins) {
+  var key = currentMonthId + '_' + currentDay + '_' + slotId + '_' + idx;
+  if (activeTimer && activeTimer.key === key) { stopActiveTimer(); renderSlots(getDayData(currentMonthId, currentDay)); return; }
+  stopActiveTimer();
+  activeTimer = {
+    key: key, slotId: slotId, idx: idx, remainSec: Math.max(1, Math.round(mins * 60)),
+    intervalId: setInterval(function () {
+      if (!activeTimer) return;
+      activeTimer.remainSec--;
+      var span = document.getElementById('rt_' + slotId + '_' + idx);
+      if (span) span.textContent = fmtSec(activeTimer.remainSec);
+      if (activeTimer.remainSec <= 0) {
+        var doneSlot = activeTimer.slotId, doneIdx = activeTimer.idx;
+        stopActiveTimer();
+        var d = getDayData(currentMonthId, currentDay);
+        d.slots[doneSlot].ticks[doneIdx] = true;
+        persist(); renderSlots(d); updatePerf();
+        alert('Time complete!');
+      }
+    }, 1000)
+  };
+  renderSlots(getDayData(currentMonthId, currentDay));
+}
+
+function isStandaloneHomeScreen() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function handlePrintAction() {
+  if (isStandaloneHomeScreen()) {
+    saveDayPhoto();
+    return;
+  }
+  try {
+    window.print();
+  } catch (_) {
+    saveDayPhoto();
+  }
+}
+
+function hasAnyData(mId, d) {
+  var data = db[mId + '_' + d];
+  if (!data) return false;
+  if (data.wakeUp || data.upDown || data.upDownCount || data.hindu || data.slept || data.mobileNight || data.pushup || data.sirsasana || data.ms || (data.review && data.review.trim())) return true;
+  if (data.anki && data.anki.some(Boolean)) return true;
+  if (data.todos && data.todos.some(function (t) { return t && t.text && t.text.trim(); })) return true;
+  for (var s = 1; s <= 4; s++) {
+    var sl = data.slots && data.slots[s];
+    if (sl && ((sl.note && sl.note.trim()) || (sl.ticks && sl.ticks.some(Boolean)))) return true;
+  }
+  return false;
+}
+
+function calcDayStats(mId, d) {
+  var data = getDayData(mId, d);
+  var hrs = SLOTS.reduce(function (acc, cfg) { return acc + slotHours(data.slots[cfg.id], cfg); }, 0);
+  var anki = data.anki ? data.anki.filter(Boolean).length : 0;
+  var upDown = data.upDown === 'Yes' ? 1 : 0;
+  var hindu = data.hindu === 'Yes' ? 1 : 0;
+  var reviewed = (data.review && data.review.trim()) ? 1 : 0;
+  var total = data.todos ? data.todos.filter(function (t) { return t && t.text && t.text.trim(); }).length : 0;
+  var done = data.todos ? data.todos.filter(function (t) { return t && t.text && t.text.trim() && t.status === 'Done'; }).length : 0;
+  var sleptOk = (data.slept && data.slept >= '18:00' && data.slept < '23:00') ? 1 : 0;
+  var slotMarks = 0;
+  for (var s = 1; s <= 4; s++) {
+    var sl = data.slots[s];
+    if (sl && ((sl.note && sl.note.trim()) || (sl.ticks && sl.ticks.some(Boolean)))) slotMarks += 10;
+  }
+  return { hrs: hrs, anki: anki, upDown: upDown, hindu: hindu, reviewed: reviewed, done: done, total: total, habitMarks: (upDown ? 4 : 0) + (hindu ? 4 : 0) + slotMarks + (sleptOk ? 2 : 0) };
+}
+
+function toggleDayGrid() { document.getElementById('dayGridWrap').classList.toggle('open'); }
+function setDay(d) { var m = getMonthObj(currentMonthId); currentDay = Math.max(1, Math.min(m.days, d)); stopActiveTimer(); renderMonthView(); }
+
+function openTab(tabId) {
+  activeTab = tabId; stopActiveTimer();
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tabId); });
+  document.querySelectorAll('.view-section').forEach(function (v) { v.classList.remove('active'); });
+  if (tabId === 'DASH_26') { document.getElementById('view-DASH_26').classList.add('active'); renderDash26(); }
+  else if (tabId === 'DASH_27') { document.getElementById('view-DASH_27').classList.add('active'); renderDash27(); }
+  else if (tabId === 'HABITS') { document.getElementById('view-HABITS').classList.add('active'); renderHabitsTab(); }
+  else {
+    currentMonthId = tabId;
+    var m = getMonthObj(currentMonthId);
+    if (currentDay > m.days) currentDay = m.days;
+    document.getElementById('view-MONTH').classList.add('active');
+    renderMonthView();
+  }
+}
+
+function jumpToday() {
+  var now = new Date();
+  if (now.getFullYear() === 2026 && now.getMonth() === 11) { currentMonthId = 'DEC_26'; currentDay = now.getDate(); }
+  else if (now.getFullYear() === 2027) {
+    var monthObj = MONTHS[now.getMonth() + 1] || MONTHS[MONTHS.length - 1];
+    currentMonthId = monthObj.id;
+    currentDay = Math.min(now.getDate(), monthObj.days);
+  } else { currentMonthId = 'DEC_26'; currentDay = 31; }
+  openTab(currentMonthId);
+}
+
+function stepDay(delta) {
+  var idx = MONTHS.findIndex(function (m) { return m.id === currentMonthId; });
+  var newDay = currentDay + delta;
+  if (newDay < 1 && idx > 0) { currentMonthId = MONTHS[idx - 1].id; currentDay = MONTHS[idx - 1].days; }
+  else if (newDay > MONTHS[idx].days && idx < MONTHS.length - 1) { currentMonthId = MONTHS[idx + 1].id; currentDay = 1; }
+  else if (newDay >= 1 && newDay <= MONTHS[idx].days) currentDay = newDay;
+  openTab(currentMonthId);
+}
+
+function renderMonthView() {
+  var m = getMonthObj(currentMonthId);
+  var wd = new Date(m.year, m.month, currentDay).toLocaleDateString('en-US', { weekday: 'short' });
+  document.getElementById('activeDayBadge').textContent = m.label.replace('_26', '') + ' ' + currentDay + ' (' + wd + ')';
+
+  var picker = document.getElementById('dayPicker');
+  picker.innerHTML = '';
+  for (var d = 1; d <= m.days; d++) {
+    var opt = document.createElement('option');
+    opt.value = d; opt.textContent = 'Day ' + d;
+    if (d === currentDay) opt.selected = true;
+    picker.appendChild(opt);
+  }
+
+  var dg = document.getElementById('dayGridWrap');
+  dg.innerHTML = '';
+  for (var d = 1; d <= m.days; d++) {
+    (function (dayNum) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day-pill' + (dayNum === currentDay ? ' active' : '') + (hasAnyData(m.id, dayNum) ? ' has-data' : '');
+      b.textContent = dayNum;
+      b.onclick = function () { currentDay = dayNum; stopActiveTimer(); renderMonthView(); };
+      dg.appendChild(b);
+    })(d);
+  }
+
+  var data = getDayData(m.id, currentDay);
+  document.getElementById('wakeUp').value = data.wakeUp || '';
+  document.getElementById('upDown').value = data.upDown || '';
+  document.getElementById('upDownCount').value = data.upDownCount || '';
+  document.getElementById('hindu').value = data.hindu || '';
+  document.getElementById('slept').value = data.slept || '';
+  document.getElementById('mobileNight').value = data.mobileNight || '';
+  document.getElementById('pushup').value = data.pushup || '';
+  document.getElementById('sirsasana').value = data.sirsasana || '';
+  document.getElementById('ms').value = data.ms || '';
+  document.getElementById('reviewText').value = data.review || '';
+
+  renderSlots(data); renderTodos(data); renderAnki(data); updatePerf();
+}
+
+function saveField(field, val) { getDayData(currentMonthId, currentDay)[field] = val; persist(); updatePerf(); }
+
+function renderSlots(data) {
+  var grid = document.getElementById('slotsGrid');
+  grid.innerHTML = '';
+  SLOTS.forEach(function (cfg) {
+    var st = data.slots[cfg.id];
+    var items = calcZeroBufferPomo(cfg, st.start);
+    var hrs = slotHours(st, cfg).toFixed(1);
+
+    var card = document.createElement('div');
+    card.className = 'slot-card ' + cfg.cls;
+
+    var bodyHtml = '<div class="start-row"><span>Start Time:</span><input type="time" data-slot-start="' + cfg.id + '" value="' + (st.start || cfg.defaultStart) + '" /></div>';
+
+    if (st.pomoOn) {
+      if (items === null) {
+        bodyHtml += '<div class="slot-over">Slot Over (start time is past slot end)</div>';
+      } else {
+        bodyHtml += items.map(function (it, idx) {
+          var rowKey = currentMonthId + '_' + currentDay + '_' + cfg.id + '_' + idx;
+          var isRunning = activeTimer && activeTimer.key === rowKey;
+          return '<div class="pomo-item' + (it.isBreak ? ' brk' : '') + (st.ticks[idx] ? ' done' : '') + (isRunning ? ' running' : '') + '">' +
+            '<label class="pomo-left"><input type="checkbox" data-slot-tick="' + cfg.id + ':' + idx + '" ' + (st.ticks[idx] ? 'checked' : '') + ' /><span class="pomo-text">' + it.html + '</span></label>' +
+            '<div class="pomo-controls">' +
+              (isRunning ? '<span class="row-timer" id="rt_' + cfg.id + '_' + idx + '">' + fmtSec(activeTimer.remainSec) + '</span>' : '') +
+              '<button type="button" class="start-btn' + (isRunning ? ' active' : '') + '" data-slot-timer="' + cfg.id + ':' + idx + ':' + it.mins + '">' + (isRunning ? 'Stop' : 'Start') + '</button>' +
+            '</div></div>';
+        }).join('');
+      }
+    } else {
+      bodyHtml += '<textarea class="slot-note" data-slot-note="' + cfg.id + '" placeholder="Write what you studied in ' + cfg.name + '..."></textarea>';
+    }
+
+    card.innerHTML =
+      '<div class="slot-head"><span>' + cfg.name + '</span><label class="toggle-a"><input type="checkbox" data-face-toggle="' + cfg.id + '" ' + (st.pomoOn ? 'checked' : '') + ' /><span>A</span></label></div>' +
+      '<div class="slot-body">' + bodyHtml + '</div>' +
+      '<div class="slot-foot"><span>' + (st.pomoOn ? 'Pomodoro Face' : 'Writing Face') + '</span><span>' + hrs + ' hrs</span></div>';
+
+    var ta = card.querySelector('[data-slot-note="' + cfg.id + '"]');
+    if (ta) ta.value = st.note || '';
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('slotsGrid').addEventListener('click', function (ev) {
+  var timerBtn = ev.target.closest('[data-slot-timer]');
+  if (timerBtn) {
+    var parts = timerBtn.getAttribute('data-slot-timer').split(':').map(Number);
+    toggleBlockTimer(parts[0], parts[1], parts[2]);
+  }
+});
+
+document.getElementById('slotsGrid').addEventListener('change', function (ev) {
+  var data = getDayData(currentMonthId, currentDay);
+  var faceInp = ev.target.closest('[data-face-toggle]');
+  if (faceInp) {
+    var slotId = Number(faceInp.getAttribute('data-face-toggle'));
+    data.slots[slotId].pomoOn = Boolean(faceInp.checked);
+    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
+    persist(); renderSlots(data); updatePerf(); return;
+  }
+  var startInp = ev.target.closest('[data-slot-start]');
+  if (startInp) {
+    var slotId = Number(startInp.getAttribute('data-slot-start'));
+    data.slots[slotId].start = startInp.value;
+    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
+    persist(); renderSlots(data); updatePerf(); return;
+  }
+  var tickInp = ev.target.closest('[data-slot-tick]');
+  if (tickInp) {
+    var parts = tickInp.getAttribute('data-slot-tick').split(':').map(Number);
+    data.slots[parts[0]].ticks[parts[1]] = tickInp.checked;
+    persist(); renderSlots(data); updatePerf();
+  }
+});
+
+document.getElementById('slotsGrid').addEventListener('input', function (ev) {
+  var noteTa = ev.target.closest('[data-slot-note]');
+  if (!noteTa) return;
+  var slotId = Number(noteTa.getAttribute('data-slot-note'));
+  getDayData(currentMonthId, currentDay).slots[slotId].note = noteTa.value;
+  persist();
+});
+
+function renderTodos(data) {
+  var list = document.getElementById('todoList');
+  list.innerHTML = '';
+  data.todos.forEach(function (t, idx) {
+    var row = document.createElement('div');
+    row.className = 'todo-row';
+    row.innerHTML = '<span>To-Do ' + (idx + 1) + '</span>' +
+      '<input type="text" value="' + escHtml(t.text || '') + '" placeholder="Task (e.g., A.H Lec 4)" />' +
+      '<select><option value="">—</option><option ' + (t.status === 'Done' ? 'selected' : '') + '>Done</option><option ' + (t.status === 'Not Done' ? 'selected' : '') + '>Not Done</option></select>';
+    var inp = row.querySelector('input'), sel = row.querySelector('select');
+    inp.oninput = function () { t.text = inp.value; persist(); updatePerf(); };
+    sel.onchange = function () {
+      var prev = t.status; t.status = sel.value; persist(); updatePerf();
+      if (t.status === 'Done' && prev !== 'Done' && t.text.trim()) scheduleRevisions(t.text.trim());
+    };
+    list.appendChild(row);
+  });
+}
+
+function resolveTabForDate(year, monthIdx) {
+  if (year === 2026 && monthIdx === 11) return 'DEC_26';
+  if (year === 2027 && monthIdx >= 0 && monthIdx <= 11) return MONTHS[monthIdx + 1].id;
+  return null;
+}
+
+function scheduleRevisions(rawTask) {
+  var clean = rawTask.replace(/^(?:↪\s*)+/, '').trim();
+  if (/^\[R\d+\]/i.test(clean) || /\(NR\)|\[NR\]/i.test(clean)) return;
+  var m = getMonthObj(currentMonthId);
+  var base = new Date(Date.UTC(m.year, m.month, currentDay));
+  REVISION_DAYS.forEach(function (offset) {
+    var td = new Date(base.getTime() + offset * 86400000);
+    var targetM = resolveTabForDate(td.getUTCFullYear(), td.getUTCMonth());
+    if (!targetM) return;
+    var targetData = getDayData(targetM, td.getUTCDate());
+    var revText = '[R' + offset + '] ' + clean;
+    if (targetData.todos.some(function (x) { return x.text.trim().toLowerCase() === revText.toLowerCase(); })) return;
+    var slot = targetData.todos.find(function (x) { return !x.text.trim(); });
+    if (slot) slot.text = revText;
+  });
+  persist();
+}
+
+function carryOverFromYesterday() {
+  var m = getMonthObj(currentMonthId);
+  var yest = new Date(Date.UTC(m.year, m.month, currentDay - 1));
+  var yMId = resolveTabForDate(yest.getUTCFullYear(), yest.getUTCMonth());
+  var yd = yest.getUTCDate();
+  if (!yMId || !db[yMId + '_' + yd]) { alert('No tasks found on yesterday.'); return; }
+  var yData = getDayData(yMId, yd);
+  var today = getDayData(currentMonthId, currentDay);
+  var added = 0;
+  yData.todos.forEach(function (t) {
+    if (t.text && t.text.trim() && t.status !== 'Done') {
+      var task = '↪ ' + t.text.replace(/^(?:↪\s*)+/, '').trim();
+      if (!today.todos.some(function (x) { return x.text.trim() === task; })) {
+        var empty = today.todos.find(function (x) { return !x.text.trim(); });
+        if (empty) { empty.text = task; added++; }
+      }
+    }
+  });
+  persist(); renderTodos(today);
+  alert(added > 0 ? ('Carried over ' + added + ' unfinished task(s).') : 'No new unfinished tasks to carry over.');
+}
+
+function renderAnki(data) {
+  var g = document.getElementById('ankiGrid');
+  g.innerHTML = '';
+  data.anki.forEach(function (v, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'anki-btn' + (v ? ' yes' : '');
+    b.textContent = 'T' + (i + 1) + (v ? ' ✓' : '');
+    b.onclick = function () { data.anki[i] = !data.anki[i]; persist(); renderAnki(data); updatePerf(); };
+    g.appendChild(b);
+  });
+}
+
+function updatePerf() {
+  var st = calcDayStats(currentMonthId, currentDay);
+  document.getElementById('perfHrs').textContent = st.hrs.toFixed(1) + ' hrs';
+  document.getElementById('perfSub').textContent = st.done + '/' + st.total + ' Done • Anki ' + st.anki + '/4';
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  var paragraphs = String(text || '').split('\n');
+  var lines = [];
+  paragraphs.forEach(function (p) {
+    var words = p.split(/\s+/);
+    var line = '';
+    words.forEach(function (w) {
+      var test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; }
+      else { line = test; }
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+
+function closePhotoModal() {
+  document.getElementById('photoModal').classList.remove('open');
+  if (lastPreviewUrl) { URL.revokeObjectURL(lastPreviewUrl); lastPreviewUrl = null; }
+}
+
+function saveDayPhoto() {
+  var m = getMonthObj(currentMonthId);
+  var d = getDayData(m.id, currentDay);
+  var s = calcDayStats(m.id, currentDay);
+  var wd = new Date(m.year, m.month, currentDay).toLocaleDateString('en-US', { weekday: 'short' });
+  var fileName = 'StudyTracker_' + m.label + '_' + currentDay + '.png';
+
+  var W = 1080, pad = 40, innerW = W - pad * 2;
+  var probe = document.createElement('canvas').getContext('2d');
+  probe.font = '21px -apple-system, BlinkMacSystemFont, sans-serif';
+
+  var slotBlocks = SLOTS.map(function (cfg) {
+    var st = d.slots[cfg.id];
+    var items = calcZeroBufferPomo(cfg, st.start);
+    var textLines = [];
+    if (st.note && st.note.trim()) textLines = textLines.concat(wrapCanvasText(probe, 'Notes: ' + st.note.trim(), innerW - 60));
+    if (Array.isArray(items) && items.length > 0) {
+      var tickLine = items.map(function (it, i) { return (st.ticks[i] ? '[✓]' : '[ ]') + ' ' + it.plain; }).join('  |  ');
+      textLines = textLines.concat(wrapCanvasText(probe, 'Blocks (' + st.start + '): ' + tickLine, innerW - 60));
+    }
+    if (textLines.length === 0) textLines = ['— No notes or ticked blocks logged —'];
+    return { cfg: cfg, st: st, hrs: slotHours(st, cfg).toFixed(1), lines: textLines, h: 66 + textLines.length * 28 };
+  });
+
+  var todoLines = d.todos.map(function (t, i) { return (i + 1) + '. ' + (t.text || '—') + '   [' + (t.status || '—') + ']'; });
+  var reviewLines = wrapCanvasText(probe, d.review && d.review.trim() ? d.review.trim() : '—', innerW - 50);
+
+  var totalH = 130 + 125 + 24;
+  slotBlocks.forEach(function (b) { totalH += b.h + 16; });
+  totalH += 250 + 24 + Math.max(120, 70 + reviewLines.length * 28) + 40;
+
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = totalH;
+  var ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, W, totalH);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 118);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(m.label + ' — Day ' + currentDay + ' (' + wd + ')', pad, 56);
+  ctx.font = '600 22px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillStyle = '#cbd5e1';
+  ctx.fillText(s.hrs.toFixed(1) + ' hrs  •  To-Dos ' + s.done + '/' + s.total + '  •  Anki ' + s.anki + '/4  •  Habit Score ' + s.habitMarks + '/50', pad, 92);
+
+  var y = 138;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(pad, y, innerW, 112);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('Wake: ' + (d.wakeUp || '—') + '   |   UP & DOWN: ' + (d.upDown || '—') + ' (' + (d.upDownCount || '—') + ')   |   Hindu: ' + (d.hindu || '—'), pad + 24, y + 42);
+  ctx.fillText('Slept: ' + (d.slept || '—') + '   |   Mobile Night: ' + (d.mobileNight || '—'), pad + 24, y + 84);
+  y += 132;
+
+  slotBlocks.forEach(function (b) {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(pad, y, innerW, b.h);
+    ctx.fillStyle = b.cfg.color; ctx.fillRect(pad, y, 12, b.h);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 23px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillText(b.cfg.name + '  [' + (b.st.pomoOn ? 'Pomo' : 'Write') + ']  —  ' + b.hrs + ' hrs', pad + 28, y + 36);
+    ctx.fillStyle = '#334155'; ctx.font = '21px -apple-system, BlinkMacSystemFont, sans-serif';
+    b.lines.forEach(function (ln, idx) { ctx.fillText(ln, pad + 28, y + 68 + idx * 28); });
+    y += b.h + 16;
+  });
+
+  var halfW = (innerW - 20) / 2;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(pad, y, halfW, 240);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('Daily To-Dos (1–7–13–21)', pad + 22, y + 36);
+  ctx.fillStyle = '#334155'; ctx.font = '19px -apple-system, BlinkMacSystemFont, sans-serif';
+  todoLines.forEach(function (ln, idx) { ctx.fillText(ln.slice(0, 44), pad + 22, y + 70 + idx * 27); });
+
+  var rx = pad + halfW + 20;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(rx, y, halfW, 240);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('Make Anki & Body Habits', rx + 22, y + 36);
+  ctx.fillStyle = '#334155'; ctx.font = '20px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('Anki: ' + d.anki.map(function (v, i) { return 'T' + (i + 1) + ':' + (v ? '✓' : '—'); }).join('  '), rx + 22, y + 78);
+  ctx.fillText('Pushup (1–200): ' + (d.pushup || '—'), rx + 22, y + 122);
+  ctx.fillText('Sirsasana: ' + (d.sirsasana || '—'), rx + 22, y + 166);
+  ctx.fillText('M.S: ' + (d.ms || '—'), rx + 22, y + 210);
+  y += 260;
+
+  var revH = Math.max(120, 70 + reviewLines.length * 28);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(pad, y, innerW, revH);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('Review Day', pad + 24, y + 38);
+  ctx.fillStyle = '#334155'; ctx.font = '21px -apple-system, BlinkMacSystemFont, sans-serif';
+  reviewLines.forEach(function (ln, idx) { ctx.fillText(ln, pad + 24, y + 72 + idx * 28); });
+
+  canvas.toBlob(async function (blob) {
+    if (!blob) return;
+    var file = new File([blob], fileName, { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fileName });
+        return;
+      }
+    } catch (_) {}
+    if (lastPreviewUrl) URL.revokeObjectURL(lastPreviewUrl);
+    lastPreviewUrl = URL.createObjectURL(blob);
+    document.getElementById('photoPreviewImg').src = lastPreviewUrl;
+    var dl = document.getElementById('photoDownloadLink');
+    dl.href = lastPreviewUrl;
+    dl.download = fileName;
+    document.getElementById('photoModal').classList.add('open');
+  }, 'image/png');
+}
+
+function renderDash26() {
+  var m = getMonthObj('DEC_26');
+  var hrs = 0, anki = 0, up = 0, hindu = 0, rev = 0, done = 0, tot = 0;
+  for (var d = 1; d <= m.days; d++) {
+    var s = calcDayStats('DEC_26', d);
+    hrs += s.hrs; anki += s.anki; up += s.upDown; hindu += s.hindu; rev += s.reviewed; done += s.done; tot += s.total;
+  }
+  document.getElementById('d26Kpis').innerHTML =
+    '<div class="kpi"><div class="kpi-label">DEC 2026 Hours</div><div class="kpi-val">' + hrs.toFixed(1) + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">To-Dos Done</div><div class="kpi-val">' + done + '/' + tot + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">Anki (Yes)</div><div class="kpi-val">' + anki + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">Days Reviewed</div><div class="kpi-val">' + rev + '</div></div>';
+  document.getElementById('d26Table').innerHTML =
+    '<tr><td><b>DEC_26</b></td><td>31</td><td>' + hrs.toFixed(1) + '</td><td>' + anki + '</td><td>' + up + '</td><td>' + hindu + '</td><td>' + rev + '</td><td>' + done + ' / ' + tot + '</td><td><button class="link-btn" type="button" onclick="openTab(\'DEC_26\')">Open DEC_26 &rarr;</button></td></tr>';
+}
+
+function renderDash27() {
+  var tH = 0, tA = 0, tU = 0, tHn = 0, tR = 0, tD = 0, tT = 0, rowsHtml = '';
+  for (var i = 1; i < MONTHS.length; i++) {
+    var m = MONTHS[i];
+    var hrs = 0, anki = 0, up = 0, hindu = 0, rev = 0, done = 0, tot = 0;
+    for (var d = 1; d <= m.days; d++) {
+      var s = calcDayStats(m.id, d);
+      hrs += s.hrs; anki += s.anki; up += s.upDown; hindu += s.hindu; rev += s.reviewed; done += s.done; tot += s.total;
+    }
+    tH += hrs; tA += anki; tU += up; tHn += hindu; tR += rev; tD += done; tT += tot;
+    rowsHtml += '<tr><td><button class="link-btn" type="button" onclick="openTab(\'' + m.id + '\')">' + m.label + '</button></td><td>' + m.days + '</td><td>' + hrs.toFixed(1) + '</td><td>' + anki + '</td><td>' + up + '</td><td>' + hindu + '</td><td>' + rev + '</td><td>' + done + '</td><td>' + tot + '</td></tr>';
+  }
+  document.getElementById('y27Kpis').innerHTML =
+    '<div class="kpi"><div class="kpi-label">Total Hours (2027)</div><div class="kpi-val">' + tH.toFixed(1) + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">To-Dos Done</div><div class="kpi-val">' + tD + '/' + tT + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">Anki (Yes)</div><div class="kpi-val">' + tA + '</div></div>' +
+    '<div class="kpi"><div class="kpi-label">Days Reviewed</div><div class="kpi-val">' + tR + '</div></div>';
+  document.getElementById('y27Table').innerHTML = rowsHtml +
+    '<tr style="font-weight:800;background:#e2e8f0;"><td>2027 TOTAL</td><td>365</td><td>' + tH.toFixed(1) + '</td><td>' + tA + '</td><td>' + tU + '</td><td>' + tHn + '</td><td>' + tR + '</td><td>' + tD + '</td><td>' + tT + '</td></tr>';
+}
+
+function renderHabitsTab() {
+  var m = getMonthObj(currentMonthId);
+  document.getElementById('habitsTitle').textContent = 'HABITS — ' + m.label + ' (50 Marks/Day)';
+  var html = '';
+  for (var d = 1; d <= m.days; d++) {
+    var data = getDayData(m.id, d), s = calcDayStats(m.id, d);
+    var wd = new Date(m.year, m.month, d).toLocaleDateString('en-US', { weekday: 'short' });
+    var slTxt = function (id) {
+      var sl = data.slots[id];
+      if (sl.note && sl.note.trim()) return '✓ Note';
+      if (sl.ticks && sl.ticks.some(Boolean)) return '✓ ' + slotHours(sl, SLOTS[id - 1]).toFixed(1) + 'h';
+      return '—';
+    };
+    html += '<tr><td><button class="link-btn" type="button" onclick="currentDay=' + d + ';openTab(\'' + m.id + '\')">' + m.label.replace('_26', '') + ' ' + d + ' (' + wd + ')</button></td>' +
+      '<td>' + escHtml(data.wakeUp || '—') + '</td><td>' + escHtml(data.upDown || '—') + '</td><td>' + escHtml(data.upDownCount || '—') + '</td>' +
+      '<td>' + escHtml(data.hindu || '—') + '</td><td>' + escHtml(data.pushup || '—') + '</td><td>' + escHtml(data.sirsasana || '—') + '</td><td>' + escHtml(data.ms || '—') + '</td>' +
+      '<td>' + escHtml(data.mobileNight || '—') + '</td>' +
+      '<td>' + slTxt(1) + '</td><td>' + slTxt(2) + '</td><td>' + slTxt(3) + '</td><td>' + slTxt(4) + '</td>' +
+      '<td>' + escHtml(data.slept || '—') + '</td><td><b>' + s.habitMarks + ' / 50</b></td></tr>';
+  }
+  document.getElementById('habitsTableBody').innerHTML = html;
+}
+
+function exportJson() {
+  var blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Standalone_2027_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+function importJson(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function () {
+    try { db = Object.assign({}, db, JSON.parse(r.result)); persist(); openTab(activeTab); alert('Backup restored!'); }
+    catch (_) { alert('Invalid JSON file.'); }
+  };
+  r.readAsText(file);
+}
+function exportCsv() {
+  var rows = [['Key','WakeUp','UP_DOWN','Reps_101_300','Hindu','Pushup_1_200','Sirsasana','MS','Slept','MobileNight','TotalHrs','S1_Hrs','S1_Note','S2_Hrs','S2_Note','S3_Hrs','S3_Note','S4_Hrs','S4_Note','TodosDone','TotalTodos','AnkiYes','Review']];
+  Object.keys(db).sort().forEach(function (k) {
+    var parts = k.split('_');
+    var mId = parts.length === 3 ? parts[0] + '_' + parts[1] : parts[0];
+    var dy = Number(parts[parts.length - 1]);
+    var d = getDayData(mId, dy), s = calcDayStats(mId, dy);
+    var sh = function (id) { return slotHours(d.slots[id], SLOTS[id - 1]).toFixed(2); };
+    var sn = function (id) { return (d.slots[id] && d.slots[id].note ? d.slots[id].note : '').replace(/\n/g, ' | '); };
+    rows.push([k, d.wakeUp, d.upDown, d.upDownCount, d.hindu, d.pushup, d.sirsasana, d.ms, d.slept, d.mobileNight, s.hrs.toFixed(2), sh(1), sn(1), sh(2), sn(2), sh(3), sn(3), sh(4), sn(4), s.done, s.total, s.anki, (d.review || '').replace(/\n/g, ' | ')]);
+  });
+  var csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v ?? '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob([csv], { type: 'text/csv' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Standalone_2027_Export_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+openTab('DEC_26');
+</script>
+</body>
 </html>
